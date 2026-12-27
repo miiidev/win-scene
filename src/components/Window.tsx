@@ -1,6 +1,6 @@
 import React from 'react';
 import type { AppIconId, Rect, WindowVisualState } from '../engine/types';
-import { theme } from '../theme';
+import { getPalette, theme, type ColorMode } from '../theme';
 import {
   AppIcon,
   CloseGlyph,
@@ -18,6 +18,11 @@ export interface WindowProps {
   rect: Rect;
   focused?: boolean;
   state?: WindowVisualState;
+  colorMode?: ColorMode;
+  /** Optional custom left/middle title bar content (e.g., integrated Windows 11 tab strip) */
+  titleBarContent?: React.ReactNode;
+  /** Hide the bottom border on the title bar when tabs seamlessly join the toolbar */
+  seamlessTitleBar?: boolean;
   hoveredControl?: WindowControlId | null;
   pressedControl?: WindowControlId | null;
   /** Optional scale/opacity/translate overrides for frame-driven open/close/minimize animations */
@@ -29,8 +34,9 @@ export interface WindowProps {
 }
 
 /**
- * Windows 11-style vector/DOM window with mica-inspired title bar,
- * rounded corners, layered elevation shadow, and crisp window controls.
+ * Pixel-faithful Windows 11 Fluent 2 window:
+ * 8px rounded corners, Mica title bar, 46x32 caption controls,
+ * dual-stroke outer border + inner top bevel highlight, Light & Dark modes.
  * Strictly frame-driven (zero CSS transitions).
  */
 export const Window: React.FC<WindowProps> = ({
@@ -39,6 +45,9 @@ export const Window: React.FC<WindowProps> = ({
   rect,
   focused = true,
   state = 'open',
+  colorMode = 'light',
+  titleBarContent,
+  seamlessTitleBar = false,
   hoveredControl = null,
   pressedControl = null,
   opacity = 1,
@@ -51,6 +60,7 @@ export const Window: React.FC<WindowProps> = ({
     return null;
   }
 
+  const c = getPalette(colorMode);
   const isMaximized = state === 'maximized';
   const radius = isMaximized ? 0 : theme.radii.window;
   const { titleBarHeight, controlButtonWidth, controlButtonHeight } = theme.sizes;
@@ -62,11 +72,11 @@ export const Window: React.FC<WindowProps> = ({
 
     let backgroundColor = 'transparent';
     if (isClose) {
-      if (isPressed) backgroundColor = '#A52216';
-      else if (isHovered) backgroundColor = theme.colors.danger;
+      if (isPressed) backgroundColor = c.dangerPress;
+      else if (isHovered) backgroundColor = c.danger;
     } else {
-      if (isPressed) backgroundColor = theme.colors.controlActiveBg;
-      else if (isHovered) backgroundColor = theme.colors.controlHoverBg;
+      if (isPressed) backgroundColor = c.controlActiveBg;
+      else if (isHovered) backgroundColor = c.controlHoverBg;
     }
 
     return {
@@ -85,9 +95,9 @@ export const Window: React.FC<WindowProps> = ({
       control === 'close' &&
       (hoveredControl === 'close' || pressedControl === 'close')
     ) {
-      return theme.colors.dangerText;
+      return c.dangerText;
     }
-    return focused ? theme.colors.textPrimary : theme.colors.textMuted;
+    return focused ? c.textPrimary : c.textMuted;
   };
 
   return (
@@ -99,10 +109,8 @@ export const Window: React.FC<WindowProps> = ({
         width: rect.width,
         height: rect.height,
         borderRadius: radius,
-        backgroundColor: theme.colors.windowSurface,
-        boxShadow: focused
-          ? theme.shadows.windowFocused
-          : theme.shadows.windowUnfocused,
+        backgroundColor: c.windowSurface,
+        boxShadow: focused ? c.shadowWindowFocused : c.shadowWindowUnfocused,
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
@@ -111,60 +119,73 @@ export const Window: React.FC<WindowProps> = ({
         transformOrigin: 'center center',
       }}
     >
-      {/* Crisp inner top specular highlight */}
+      {/* Crisp 1px inner top specular bevel */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
           borderRadius: radius,
-          boxShadow: `inset 0 1px 0 ${theme.colors.windowInnerHighlight}`,
+          boxShadow: `inset 0 1px 0 ${c.windowInnerHighlight}`,
           pointerEvents: 'none',
-          zIndex: 2,
+          zIndex: 3,
         }}
       />
 
-      {/* Title bar */}
+      {/* Mica Title Bar */}
       <div
         style={{
           height: titleBarHeight,
           minHeight: titleBarHeight,
-          backgroundColor: theme.colors.windowTitleBar,
-          borderBottom: `1px solid ${theme.colors.divider}`,
+          backgroundColor: c.windowTitleBar,
+          borderBottom: seamlessTitleBar ? 'none' : `1px solid ${c.divider}`,
           display: 'flex',
-          alignItems: 'center',
+          alignItems: 'flex-start',
           justifyContent: 'space-between',
-          paddingLeft: 14,
+          paddingLeft: titleBarContent ? 8 : 14,
           boxSizing: 'border-box',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            minWidth: 0,
-          }}
-        >
-          <AppIcon id={appIcon} size={17} />
-          <span
+        {titleBarContent ? (
+          <div
             style={{
-              fontSize: theme.fontSizes.md,
-              fontWeight: 500,
-              color: focused
-                ? theme.colors.textPrimary
-                : theme.colors.textSecondary,
-              letterSpacing: '-0.01em',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
+              flex: 1,
+              height: '100%',
+              display: 'flex',
+              alignItems: 'flex-end',
+              minWidth: 0,
             }}
           >
-            {title}
-          </span>
-        </div>
+            {titleBarContent}
+          </div>
+        ) : (
+          <div
+            style={{
+              height: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              minWidth: 0,
+            }}
+          >
+            <AppIcon id={appIcon} size={16} />
+            <span
+              style={{
+                fontSize: 12.5,
+                fontWeight: 400,
+                color: focused ? c.textPrimary : c.textSecondary,
+                letterSpacing: '-0.005em',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {title}
+            </span>
+          </div>
+        )}
 
-        {/* Window controls: Minimize, Maximize/Restore, Close */}
-        <div style={{ display: 'flex', alignItems: 'center', height: '100%' }}>
+        {/* Windows 11 46x32 Caption Controls */}
+        <div style={{ display: 'flex', alignItems: 'flex-start' }}>
           <div style={getControlStyle('minimize')}>
             <MinimizeGlyph color={getGlyphColor('minimize')} />
           </div>
@@ -185,7 +206,7 @@ export const Window: React.FC<WindowProps> = ({
       <div
         style={{
           flex: 1,
-          backgroundColor: theme.colors.windowContentBg,
+          backgroundColor: c.windowContentBg,
           position: 'relative',
           overflow: 'hidden',
         }}

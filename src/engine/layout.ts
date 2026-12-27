@@ -26,32 +26,32 @@ export const START_PINNED_APPS = [
 
 export const START_MENU_METRICS = {
   width: 640,
-  height: 676,
-  marginBottom: 14,
-  paddingX: 36,
+  height: 684,
+  marginBottom: 12,
+  paddingX: 32,
   searchTop: 28,
-  searchHeight: 40,
-  gridTop: 126,
+  searchHeight: 36,
+  gridTop: 122,
   cols: 6,
-  cellHeight: 92,
-  cellGapX: 8,
-  cellGapY: 8,
+  cellHeight: 88,
+  cellGapX: 6,
+  cellGapY: 6,
 } as const;
 
 export const TASKBAR_METRICS = {
   height: theme.sizes.taskbarHeight,
   buttonSize: 40,
-  searchPillWidth: 186,
+  searchPillWidth: 216,
   searchPillHeight: 32,
-  itemGap: 6,
+  itemGap: 4,
 } as const;
 
 export const BROWSER_CHROME_METRICS = {
-  tabStripHeight: 38,
-  toolbarHeight: 44,
-  navButtonsWidth: 118,
-  rightControlsWidth: 74,
-  addressBarHeight: 32,
+  tabStripHeight: 40,
+  toolbarHeight: 40,
+  navButtonsWidth: 112,
+  rightControlsWidth: 86,
+  addressBarHeight: 30,
 } as const;
 
 /**

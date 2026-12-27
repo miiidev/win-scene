@@ -1,9 +1,146 @@
 import React from 'react';
 import { BROWSER_CHROME_METRICS } from '../../engine/layout';
 import { clamp, easeOutCubic, lerp } from '../../engine/prng';
-import { theme } from '../../theme';
+import { getPalette, theme, type ColorMode } from '../../theme';
 import { TextCaret } from '../TextCaret';
-import { AppIcon } from '../icons/Icons';
+import { AppIcon, CloseGlyph } from '../icons/Icons';
+
+export interface BrowserTabStripProps {
+  title: string;
+  isLoading: boolean;
+  isLoaded: boolean;
+  frame: number;
+  fps: number;
+  colorMode?: ColorMode;
+}
+
+/**
+ * Integrated Windows 11 Fluent tab strip that sits inside the Window's 40px Mica title bar.
+ */
+export const BrowserTabStrip: React.FC<BrowserTabStripProps> = ({
+  title,
+  isLoading,
+  isLoaded,
+  frame,
+  fps,
+  colorMode = 'light',
+}) => {
+  const c = getPalette(colorMode);
+  const spinAngle = ((frame / Math.max(1, fps)) * 360 * 1.4) % 360;
+  const activeTabBg = colorMode === 'dark' ? '#2B2E36' : '#F9FAFC';
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'flex-end',
+        gap: 6,
+        height: '100%',
+        paddingTop: 6,
+        boxSizing: 'border-box',
+      }}
+    >
+      {/* Active rounded tab seamlessly joined to toolbar */}
+      <div
+        style={{
+          width: 244,
+          height: 34,
+          borderTopLeftRadius: 8,
+          borderTopRightRadius: 8,
+          backgroundColor: activeTabBg,
+          boxShadow:
+            colorMode === 'dark'
+              ? 'inset 0 1px 0 rgba(255,255,255,0.08)'
+              : '0 -1px 4px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.9)',
+          padding: '0 12px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
+          boxSizing: 'border-box',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            minWidth: 0,
+          }}
+        >
+          {isLoading ? (
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              style={{ transform: `rotate(${spinAngle}deg)`, flexShrink: 0 }}
+            >
+              <circle cx="8" cy="8" r="5.5" stroke={c.divider} strokeWidth="1.8" />
+              <path
+                d="M8 2.5A5.5 5.5 0 0 1 13.5 8"
+                stroke={c.accent}
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+          ) : (
+            <AppIcon id={isLoaded ? 'spark' : 'browser'} size={15} />
+          )}
+
+          <span
+            style={{
+              fontSize: 12,
+              fontWeight: 500,
+              color: c.textPrimary,
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }}
+          >
+            {title}
+          </span>
+        </div>
+
+        <div
+          style={{
+            width: 18,
+            height: 18,
+            borderRadius: 4,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}
+        >
+          <CloseGlyph color={c.textSecondary} />
+        </div>
+      </div>
+
+      {/* New Tab (+) button */}
+      <div
+        style={{
+          width: 28,
+          height: 28,
+          marginBottom: 3,
+          borderRadius: 4,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+          <path
+            d="M6 1.5V10.5M1.5 6H10.5"
+            stroke={c.textSecondary}
+            strokeWidth="1.35"
+            strokeLinecap="round"
+          />
+        </svg>
+      </div>
+    </div>
+  );
+};
 
 export interface BrowserAppProps {
   /** Current text inside the address bar */
@@ -17,12 +154,13 @@ export interface BrowserAppProps {
   /** Current frame for spinning reload indicator (zero CSS animation) */
   frame: number;
   fps: number;
+  colorMode?: ColorMode;
   hoveredTarget?: string | null;
 }
 
 /**
- * Pure vector/DOM Windows 11-style browser chrome + New Tab + loaded web page.
- * Sharp at any zoom level at 4K. Zero third-party logos or CSS transitions.
+ * Pure vector/DOM Windows 11-style Fluent browser toolbar + New Tab + loaded web page.
+ * Sharp at any zoom level at 4K. Supports both Light and Dark Fluent 2 modes.
  */
 export const BrowserApp: React.FC<BrowserAppProps> = ({
   urlText,
@@ -31,8 +169,11 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
   loadProgress,
   frame,
   fps,
+  colorMode = 'light',
   hoveredTarget = null,
 }) => {
+  const c = getPalette(colorMode);
+  const isDark = colorMode === 'dark';
   const isLoading = loadProgress > 0 && loadProgress < 1;
   const isLoaded = loadProgress >= 0.72;
   const pageReveal = isLoaded
@@ -41,6 +182,8 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
 
   const spinAngle = ((frame / Math.max(1, fps)) * 360 * 1.4) % 360;
   const { toolbarHeight, addressBarHeight } = BROWSER_CHROME_METRICS;
+  const toolbarBg = isDark ? '#2B2E36' : '#F9FAFC';
+  const omniboxIdleBg = isDark ? '#1E2027' : '#EEF2F7';
 
   return (
     <div
@@ -48,31 +191,30 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: c.windowContentBg,
       }}
     >
-      {/* Navigation & Address Bar */}
+      {/* Fluent Navigation & Address Toolbar */}
       <div
         style={{
           position: 'relative',
           height: toolbarHeight,
           minHeight: toolbarHeight,
-          backgroundColor: '#F8FAFC',
-          borderBottom: `1px solid ${theme.colors.divider}`,
+          backgroundColor: toolbarBg,
+          borderBottom: `1px solid ${c.divider}`,
           display: 'flex',
           alignItems: 'center',
           gap: 8,
-          padding: '0 12px',
+          padding: '0 10px',
           boxSizing: 'border-box',
         }}
       >
         {/* Back / Forward / Reload buttons */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4, width: 98 }}>
-          {/* Back */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 2, width: 94 }}>
           <div
             style={{
               width: 30,
-              height: 30,
+              height: 28,
               borderRadius: theme.radii.sm,
               display: 'flex',
               alignItems: 'center',
@@ -82,18 +224,17 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
               <path
                 d="M10 3.5L5.5 8L10 12.5"
-                stroke={isLoaded ? '#334155' : '#94A3B8'}
-                strokeWidth="1.6"
+                stroke={isLoaded ? c.textPrimary : c.textMuted}
+                strokeWidth="1.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
             </svg>
           </div>
-          {/* Forward */}
           <div
             style={{
               width: 30,
-              height: 30,
+              height: 28,
               borderRadius: theme.radii.sm,
               display: 'flex',
               alignItems: 'center',
@@ -103,18 +244,17 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
               <path
                 d="M6 3.5L10.5 8L6 12.5"
-                stroke="#94A3B8"
-                strokeWidth="1.6"
+                stroke={c.textMuted}
+                strokeWidth="1.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
             </svg>
           </div>
-          {/* Reload / Spinner */}
           <div
             style={{
               width: 30,
-              height: 30,
+              height: 28,
               borderRadius: theme.radii.sm,
               display: 'flex',
               alignItems: 'center',
@@ -129,16 +269,10 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                 fill="none"
                 style={{ transform: `rotate(${spinAngle}deg)` }}
               >
-                <circle
-                  cx="8"
-                  cy="8"
-                  r="5.5"
-                  stroke="#CBD5E1"
-                  strokeWidth="1.8"
-                />
+                <circle cx="8" cy="8" r="5.5" stroke={c.divider} strokeWidth="1.8" />
                 <path
                   d="M8 2.5A5.5 5.5 0 0 1 13.5 8"
-                  stroke={theme.colors.accent}
+                  stroke={c.accent}
                   strokeWidth="1.8"
                   strokeLinecap="round"
                 />
@@ -147,14 +281,14 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
                 <path
                   d="M12.8 8A4.8 4.8 0 1 1 11.4 4.6"
-                  stroke="#334155"
-                  strokeWidth="1.5"
+                  stroke={c.textPrimary}
+                  strokeWidth="1.45"
                   strokeLinecap="round"
                 />
                 <path
                   d="M11.6 2.5V5H9.1"
-                  stroke="#334155"
-                  strokeWidth="1.5"
+                  stroke={c.textPrimary}
+                  strokeWidth="1.45"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
@@ -168,17 +302,17 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
           style={{
             flex: 1,
             height: addressBarHeight,
-            borderRadius: theme.radii.pill,
-            backgroundColor: addressBarFocused ? '#FFFFFF' : '#EEF2F7',
+            borderRadius: 15,
+            backgroundColor: addressBarFocused ? c.inputBg : omniboxIdleBg,
             border: addressBarFocused
-              ? `2px solid ${theme.colors.accent}`
+              ? `2px solid ${c.accent}`
               : hoveredTarget === 'browser.addressBar'
-                ? '1px solid rgba(15, 23, 42, 0.22)'
-                : '1px solid rgba(15, 23, 42, 0.08)',
+                ? `1px solid ${c.windowBorder}`
+                : `1px solid ${c.inputBorder}`,
             boxShadow: addressBarFocused
-              ? '0 0 0 3px rgba(0, 103, 192, 0.14)'
+              ? `0 0 0 3px ${c.accentSoft}`
               : 'none',
-            padding: '0 14px',
+            padding: '0 13px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -193,7 +327,6 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
               minWidth: 0,
             }}
           >
-            {/* Lock / Globe glyph */}
             <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
               {isLoaded ? (
                 <>
@@ -203,67 +336,65 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                     width="9"
                     height="6.5"
                     rx="1.5"
-                    stroke="#0F766E"
+                    stroke={isDark ? '#34D399' : '#0F766E'}
                     strokeWidth="1.4"
                   />
                   <path
                     d="M5.5 7V5.2C5.5 3.8 6.6 2.8 8 2.8C9.4 2.8 10.5 3.8 10.5 5.2V7"
-                    stroke="#0F766E"
+                    stroke={isDark ? '#34D399' : '#0F766E'}
                     strokeWidth="1.4"
                   />
                 </>
               ) : (
                 <>
-                  <circle cx="8" cy="8" r="5.5" stroke="#64748B" strokeWidth="1.35" />
-                  <ellipse cx="8" cy="8" rx="2.5" ry="5.2" stroke="#64748B" strokeWidth="1.2" />
-                  <line x1="2.8" y1="8" x2="13.2" y2="8" stroke="#64748B" strokeWidth="1.2" />
+                  <circle cx="8" cy="8" r="5.5" stroke={c.textSecondary} strokeWidth="1.3" />
+                  <ellipse cx="8" cy="8" rx="2.5" ry="5.2" stroke={c.textSecondary} strokeWidth="1.15" />
+                  <line x1="2.8" y1="8" x2="13.2" y2="8" stroke={c.textSecondary} strokeWidth="1.15" />
                 </>
               )}
             </svg>
 
             <span
               style={{
-                fontSize: theme.fontSizes.md,
+                fontSize: 13,
                 fontFamily: theme.fonts.ui,
-                color: urlText ? theme.colors.textPrimary : theme.colors.textMuted,
+                color: urlText ? c.textPrimary : c.textMuted,
                 display: 'flex',
                 alignItems: 'center',
                 whiteSpace: 'pre',
               }}
             >
               {urlText ||
-                (addressBarFocused
-                  ? ''
-                  : 'Search or enter web address')}
-              <TextCaret visible={caretVisible} height={16} />
+                (addressBarFocused ? '' : 'Search or enter web address')}
+              <TextCaret visible={caretVisible} height={16} color={c.accent} />
             </span>
           </div>
 
-          {/* Bookmark star */}
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
             <path
               d="M8 2.4L9.7 5.8L13.5 6.3L10.7 9L11.4 12.8L8 11L4.6 12.8L5.3 9L2.5 6.3L6.3 5.8L8 2.4Z"
-              stroke="#64748B"
+              stroke={c.textSecondary}
               strokeWidth="1.2"
               strokeLinejoin="round"
             />
           </svg>
         </div>
 
-        {/* Right profile avatar */}
+        {/* Right toolbar controls & profile avatar */}
         <div
           style={{
-            width: 54,
+            width: 68,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'flex-end',
-            gap: 8,
+            gap: 10,
+            paddingRight: 4,
           }}
         >
           <div
             style={{
-              width: 26,
-              height: 26,
+              width: 24,
+              height: 24,
               borderRadius: '50%',
               background: 'linear-gradient(135deg, #38BDF8 0%, #2563EB 100%)',
               color: '#FFFFFF',
@@ -276,6 +407,11 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
           >
             A
           </div>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <circle cx="3" cy="8" r="1.2" fill={c.textSecondary} />
+            <circle cx="8" cy="8" r="1.2" fill={c.textSecondary} />
+            <circle cx="13" cy="8" r="1.2" fill={c.textSecondary} />
+          </svg>
         </div>
 
         {/* Loading progress bar */}
@@ -287,7 +423,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
               bottom: 0,
               height: 2.5,
               width: `${clamp(loadProgress, 0, 1) * 100}%`,
-              background: 'linear-gradient(90deg, #38BDF8 0%, #0067C0 100%)',
+              background: `linear-gradient(90deg, #38BDF8 0%, ${c.accent} 100%)`,
             }}
           />
         )}
@@ -299,10 +435,10 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
           flex: 1,
           position: 'relative',
           overflow: 'hidden',
-          backgroundColor: '#FFFFFF',
+          backgroundColor: isDark ? '#14171F' : '#FFFFFF',
         }}
       >
-        {/* New Tab start page (visible before page loads) */}
+        {/* New Tab start page */}
         <div
           style={{
             position: 'absolute',
@@ -311,7 +447,9 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            background: 'linear-gradient(180deg, #F8FAFC 0%, #EFF4FA 100%)',
+            background: isDark
+              ? 'linear-gradient(180deg, #1B1F2A 0%, #14171F 100%)'
+              : 'linear-gradient(180deg, #F8FAFC 0%, #EFF4FA 100%)',
             opacity: 1 - pageReveal,
           }}
         >
@@ -328,7 +466,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
               style={{
                 fontSize: 24,
                 fontWeight: 700,
-                color: theme.colors.textPrimary,
+                color: c.textPrimary,
                 letterSpacing: '-0.02em',
               }}
             >
@@ -341,13 +479,13 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
               width: 480,
               height: 44,
               borderRadius: theme.radii.pill,
-              backgroundColor: '#FFFFFF',
-              border: `1px solid ${theme.colors.divider}`,
-              boxShadow: '0 6px 20px rgba(15, 23, 42, 0.06)',
+              backgroundColor: c.inputBg,
+              border: `1px solid ${c.divider}`,
+              boxShadow: '0 6px 20px rgba(0, 0, 0, 0.08)',
               display: 'flex',
               alignItems: 'center',
               padding: '0 20px',
-              color: theme.colors.textMuted,
+              color: c.textMuted,
               fontSize: theme.fontSizes.base,
               boxSizing: 'border-box',
             }}
@@ -376,13 +514,13 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                   style={{
                     width: 44,
                     height: 44,
-                    borderRadius: 12,
-                    backgroundColor: '#FFFFFF',
-                    border: `1px solid ${theme.colors.divider}`,
+                    borderRadius: 10,
+                    backgroundColor: c.inputBg,
+                    border: `1px solid ${c.divider}`,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
+                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
                   }}
                 >
                   <AppIcon id={item.id} size={22} />
@@ -390,7 +528,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                 <span
                   style={{
                     fontSize: theme.fontSizes.xs,
-                    color: theme.colors.textSecondary,
+                    color: c.textSecondary,
                     fontWeight: 500,
                   }}
                 >
@@ -407,8 +545,9 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
             style={{
               position: 'absolute',
               inset: 0,
-              background:
-                'radial-gradient(circle at 80% 10%, rgba(56, 189, 248, 0.14), transparent 45%), linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%)',
+              background: isDark
+                ? 'radial-gradient(circle at 80% 10%, rgba(56, 189, 248, 0.14), transparent 45%), linear-gradient(180deg, #0F131C 0%, #151A26 100%)'
+                : 'radial-gradient(circle at 80% 10%, rgba(56, 189, 248, 0.14), transparent 45%), linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%)',
               opacity: pageReveal,
               transform: `translateY(${lerp(16, 0, pageReveal)}px)`,
               display: 'flex',
@@ -424,7 +563,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 paddingBottom: 20,
-                borderBottom: `1px solid ${theme.colors.divider}`,
+                borderBottom: `1px solid ${c.divider}`,
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -433,7 +572,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                   style={{
                     fontSize: 17,
                     fontWeight: 700,
-                    color: theme.colors.textPrimary,
+                    color: c.textPrimary,
                     letterSpacing: '-0.02em',
                   }}
                 >
@@ -448,7 +587,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                   gap: 24,
                   fontSize: theme.fontSizes.sm,
                   fontWeight: 500,
-                  color: theme.colors.textSecondary,
+                  color: c.textSecondary,
                 }}
               >
                 <span>Timeline API</span>
@@ -458,8 +597,8 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                   style={{
                     padding: '7px 14px',
                     borderRadius: theme.radii.sm,
-                    backgroundColor: theme.colors.accent,
-                    color: '#FFFFFF',
+                    backgroundColor: c.accent,
+                    color: c.accentText,
                     fontWeight: 600,
                   }}
                 >
@@ -486,8 +625,8 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                     gap: 7,
                     padding: '5px 12px',
                     borderRadius: theme.radii.pill,
-                    backgroundColor: '#E0F2FE',
-                    color: '#0369A1',
+                    backgroundColor: c.accentSoft,
+                    color: c.accent,
                     fontSize: theme.fontSizes.xs,
                     fontWeight: 600,
                     marginBottom: 16,
@@ -501,7 +640,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                     margin: 0,
                     fontSize: 38,
                     fontWeight: 700,
-                    color: theme.colors.textPrimary,
+                    color: c.textPrimary,
                     letterSpacing: '-0.03em',
                     lineHeight: 1.12,
                   }}
@@ -515,7 +654,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                     marginBottom: 24,
                     fontSize: 15,
                     lineHeight: 1.6,
-                    color: theme.colors.textSecondary,
+                    color: c.textSecondary,
                   }}
                 >
                   Target every button, menu, and input by name. Render razor-sharp
@@ -528,8 +667,8 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                     style={{
                       padding: '11px 20px',
                       borderRadius: theme.radii.md,
-                      backgroundColor: theme.colors.accent,
-                      color: '#FFFFFF',
+                      backgroundColor: c.accent,
+                      color: c.accentText,
                       fontSize: theme.fontSizes.base,
                       fontWeight: 600,
                       boxShadow: '0 6px 18px rgba(0, 103, 192, 0.25)',
@@ -541,9 +680,9 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                     style={{
                       padding: '11px 20px',
                       borderRadius: theme.radii.md,
-                      backgroundColor: '#FFFFFF',
-                      color: theme.colors.textPrimary,
-                      border: `1px solid ${theme.colors.windowBorder}`,
+                      backgroundColor: c.inputBg,
+                      color: c.textPrimary,
+                      border: `1px solid ${c.windowBorder}`,
                       fontSize: theme.fontSizes.base,
                       fontWeight: 600,
                     }}
@@ -556,10 +695,10 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
               {/* Crisp code card */}
               <div
                 style={{
-                  borderRadius: 12,
-                  backgroundColor: '#0F172A',
+                  borderRadius: 10,
+                  backgroundColor: '#0B1120',
                   padding: '20px 22px',
-                  boxShadow: '0 20px 44px rgba(15, 23, 42, 0.22)',
+                  boxShadow: '0 20px 44px rgba(0, 0, 0, 0.28)',
                   border: '1px solid rgba(148, 163, 184, 0.18)',
                   fontFamily: theme.fonts.mono,
                   fontSize: 12.5,

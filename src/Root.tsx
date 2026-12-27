@@ -24,7 +24,16 @@ export const RemotionRoot: React.FC = () => {
         fps={FPS}
         width={1920}
         height={1080}
-        defaultProps={{}}
+        defaultProps={{ colorMode: 'light' }}
+      />
+      <Composition
+        id="WinScene-16x9-Dark"
+        component={BrowserDemo}
+        durationInFrames={DEMO_DURATION_FRAMES}
+        fps={FPS}
+        width={1920}
+        height={1080}
+        defaultProps={{ colorMode: 'dark' }}
       />
       <Composition
         id="WinScene-16x9-4K"
@@ -33,7 +42,7 @@ export const RemotionRoot: React.FC = () => {
         fps={FPS}
         width={3840}
         height={2160}
-        defaultProps={{}}
+        defaultProps={{ colorMode: 'light' }}
       />
       <Composition
         id="WinScene-9x16"
@@ -42,7 +51,7 @@ export const RemotionRoot: React.FC = () => {
         fps={FPS}
         width={1080}
         height={1920}
-        defaultProps={{}}
+        defaultProps={{ colorMode: 'light' }}
       />
       <Composition
         id="WinScene-9x16-4K"
@@ -51,7 +60,7 @@ export const RemotionRoot: React.FC = () => {
         fps={FPS}
         width={2160}
         height={3840}
-        defaultProps={{}}
+        defaultProps={{ colorMode: 'light' }}
       />
 
       {/* Window lifecycle showcase (open / minimize / restore / close) */}

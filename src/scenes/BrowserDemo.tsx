@@ -6,7 +6,7 @@ import { Pointer } from '../components/Pointer';
 import { StartMenu } from '../components/StartMenu';
 import { Taskbar } from '../components/Taskbar';
 import { Window, type WindowControlId } from '../components/Window';
-import { BrowserApp } from '../components/apps/BrowserApp';
+import { BrowserApp, BrowserTabStrip } from '../components/apps/BrowserApp';
 import { camera, click, moveTo, type, wait } from '../engine/actions';
 import { evaluateCamera } from '../engine/camera';
 import { computeLayoutTargets, getRectCenter } from '../engine/layout';
@@ -20,9 +20,10 @@ import type {
   WallpaperPreset,
   WindowLayoutSpec,
 } from '../engine/types';
-import { theme } from '../theme';
+import { theme, type ColorMode } from '../theme';
 
 export interface BrowserDemoProps {
+  colorMode?: ColorMode;
   wallpaper?: WallpaperPreset;
   customWallpaper?: string;
 }
@@ -94,9 +95,12 @@ export const BROWSER_DEMO_SCENE: SceneDefinition = {
 };
 
 export const BrowserDemo: React.FC<BrowserDemoProps> = ({
-  wallpaper = 'cobalt',
+  colorMode = 'light',
+  wallpaper,
   customWallpaper,
 }) => {
+  const effectiveWallpaper: WallpaperPreset =
+    wallpaper ?? (colorMode === 'dark' ? 'midnight' : 'cobalt');
   const frame = useCurrentFrame();
   const { width, height, fps } = useVideoConfig();
   const viewport = { width, height };
@@ -182,28 +186,40 @@ export const BrowserDemo: React.FC<BrowserDemoProps> = ({
           ? 'close'
           : null;
 
-  const windowTitle =
+  const tabTitle =
     loadProgress >= 0.85
-      ? 'WinScene — Scripted 4K Desktop Demos'
+      ? 'WinScene — 4K Desktop Demos'
       : loadProgress > 0
         ? 'Loading winscene.dev…'
-        : 'New Tab — WinScene Browser';
+        : 'New Tab';
 
   return (
     <Desktop
       camera={cam}
-      wallpaper={wallpaper}
+      wallpaper={effectiveWallpaper}
       customWallpaper={customWallpaper}
     >
-      {/* Browser window */}
+      {/* Browser window with integrated Windows 11 Fluent tab bar */}
       {winAnim.visible && (
         <Window
           id={BROWSER_WINDOW.id}
-          title={windowTitle}
+          title={tabTitle}
           appIcon={BROWSER_WINDOW.appIcon}
           rect={BROWSER_WINDOW.rect}
           focused={!startMenuOpen}
           state="open"
+          colorMode={colorMode}
+          seamlessTitleBar
+          titleBarContent={
+            <BrowserTabStrip
+              title={tabTitle}
+              isLoading={loadProgress > 0 && loadProgress < 1}
+              isLoaded={loadProgress >= 0.72}
+              frame={frame}
+              fps={fps}
+              colorMode={colorMode}
+            />
+          }
           hoveredControl={hoveredControl}
           pressedControl={pressedControl}
           opacity={winAnim.opacity}
@@ -218,6 +234,7 @@ export const BrowserDemo: React.FC<BrowserDemoProps> = ({
             loadProgress={loadProgress}
             frame={frame}
             fps={fps}
+            colorMode={colorMode}
             hoveredTarget={pointer.hoveredTarget}
           />
         </Window>
@@ -228,6 +245,7 @@ export const BrowserDemo: React.FC<BrowserDemoProps> = ({
         openProgress={startMenuProgress}
         hoveredTarget={startMenuOpen ? pointer.hoveredTarget : null}
         pressedTarget={startMenuOpen ? pointer.pressedTarget : null}
+        colorMode={colorMode}
       />
 
       {/* Windows 11 Taskbar & System Tray */}
@@ -237,6 +255,7 @@ export const BrowserDemo: React.FC<BrowserDemoProps> = ({
         startMenuOpen={startMenuOpen}
         hoveredTarget={pointer.hoveredTarget}
         pressedTarget={pointer.pressedTarget}
+        colorMode={colorMode}
       />
 
       <ClickRings ripples={pointer.activeRipples} />

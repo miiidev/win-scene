@@ -4,7 +4,7 @@ import {
   START_PINNED_APPS,
 } from '../engine/layout';
 import { clamp, lerp, settle } from '../engine/prng';
-import { theme } from '../theme';
+import { getPalette, theme, type ColorMode } from '../theme';
 import { AppIcon, PowerGlyph, SearchGlyph } from './icons/Icons';
 
 export interface StartMenuProps {
@@ -12,6 +12,7 @@ export interface StartMenuProps {
   openProgress: number;
   hoveredTarget?: string | null;
   pressedTarget?: string | null;
+  colorMode?: ColorMode;
 }
 
 const RECOMMENDED_ITEMS = [
@@ -22,22 +23,25 @@ const RECOMMENDED_ITEMS = [
 ];
 
 /**
- * Windows 11-style floating Start menu with search bar, 6x2 pinned apps grid,
- * recommended recent items, and user/power footer.
- * Strictly frame-driven via `openProgress`.
+ * Pixel-faithful Windows 11 Fluent 2 floating Start menu:
+ * 640x684px, 8px border radius, 12px above taskbar, acrylic surface,
+ * Fluent search bar with bottom accent-blue focus cue, 6x2 pinned apps grid,
+ * recommended recent items, and 64px user/power footer.
  */
 export const StartMenu: React.FC<StartMenuProps> = ({
   openProgress,
   hoveredTarget = null,
   pressedTarget = null,
+  colorMode = 'light',
 }) => {
   const p = clamp(openProgress, 0, 1);
   if (p <= 0.005) return null;
 
+  const c = getPalette(colorMode);
   const springP = settle(p);
-  const translateY = lerp(26, 0, springP);
-  const scale = lerp(0.975, 1, springP);
-  const opacity = clamp(p * 1.4, 0, 1);
+  const translateY = lerp(24, 0, springP);
+  const scale = lerp(0.98, 1, springP);
+  const opacity = clamp(p * 1.45, 0, 1);
 
   const {
     width,
@@ -65,10 +69,9 @@ export const StartMenu: React.FC<StartMenuProps> = ({
         width,
         height,
         borderRadius: theme.radii.menu,
-        backgroundColor: 'rgba(243, 246, 252, 0.93)',
-        backdropFilter: 'blur(30px)',
-        boxShadow:
-          '0 28px 72px rgba(5, 12, 30, 0.36), 0 8px 20px rgba(5, 12, 30, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.12)',
+        backgroundColor: c.startSurface,
+        backdropFilter: 'blur(32px) saturate(160%)',
+        boxShadow: c.shadowStartMenu,
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
@@ -79,39 +82,44 @@ export const StartMenu: React.FC<StartMenuProps> = ({
         zIndex: 4900,
       }}
     >
-      {/* Top specular highlight */}
+      {/* Crisp 1px inner top bevel highlight */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
           borderRadius: theme.radii.menu,
-          boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.85)',
+          boxShadow: `inset 0 1px 0 ${c.windowInnerHighlight}`,
           pointerEvents: 'none',
         }}
       />
 
-      {/* Main body */}
+      {/* Main upper body */}
       <div style={{ padding: `${searchTop}px ${paddingX}px 0` }}>
-        {/* Search bar */}
+        {/* Windows 11 Start Search bar with Fluent 2px bottom accent cue */}
         <div
           style={{
+            position: 'relative',
             height: searchHeight,
-            borderRadius: theme.radii.pill,
-            backgroundColor: '#FFFFFF',
-            border: '1px solid rgba(15, 23, 42, 0.10)',
-            boxShadow: '0 2px 6px rgba(15, 23, 42, 0.04)',
+            borderRadius: 18,
+            backgroundColor: c.inputBg,
+            border: `1px solid ${c.inputBorder}`,
+            boxShadow:
+              colorMode === 'light'
+                ? '0 1px 3px rgba(0, 0, 0, 0.05)'
+                : 'inset 0 1px 0 rgba(255, 255, 255, 0.04)',
             display: 'flex',
             alignItems: 'center',
-            gap: 12,
-            padding: '0 18px',
+            gap: 11,
+            padding: '0 16px',
             boxSizing: 'border-box',
+            overflow: 'hidden',
           }}
         >
-          <SearchGlyph size={15} color={theme.colors.accent} />
+          <SearchGlyph size={14} color={c.accent} />
           <span
             style={{
-              fontSize: theme.fontSizes.md,
-              color: theme.colors.textMuted,
+              fontSize: 13,
+              color: c.textMuted,
             }}
           >
             Search for apps, settings, and documents
@@ -126,26 +134,26 @@ export const StartMenu: React.FC<StartMenuProps> = ({
             justifyContent: 'space-between',
             marginTop: 26,
             marginBottom: 12,
-            padding: '0 4px',
+            padding: '0 12px',
           }}
         >
           <span
             style={{
-              fontSize: theme.fontSizes.base,
+              fontSize: 13.5,
               fontWeight: 600,
-              color: theme.colors.textPrimary,
+              color: c.textPrimary,
             }}
           >
             Pinned
           </span>
           <span
             style={{
-              fontSize: theme.fontSizes.xs,
-              fontWeight: 500,
-              color: theme.colors.textSecondary,
-              backgroundColor: 'rgba(255, 255, 255, 0.78)',
-              border: '1px solid rgba(15, 23, 42, 0.08)',
-              borderRadius: theme.radii.xs,
+              fontSize: 11.5,
+              fontWeight: 400,
+              color: c.textPrimary,
+              backgroundColor: c.inputBgIdle,
+              border: `1px solid ${c.inputBorder}`,
+              borderRadius: theme.radii.sm,
               padding: '4px 10px',
             }}
           >
@@ -172,29 +180,29 @@ export const StartMenu: React.FC<StartMenuProps> = ({
                 key={app.id}
                 style={{
                   height: cellHeight,
-                  borderRadius: theme.radii.md,
+                  borderRadius: theme.radii.sm,
                   backgroundColor: isPressed
-                    ? 'rgba(0, 103, 192, 0.14)'
+                    ? c.startTilePress
                     : isHovered
-                      ? 'rgba(255, 255, 255, 0.88)'
+                      ? c.startTileHover
                       : 'transparent',
                   boxShadow: isHovered
-                    ? '0 2px 8px rgba(15, 23, 42, 0.06), inset 0 0 0 1px rgba(15, 23, 42, 0.06)'
+                    ? `inset 0 0 0 1px ${c.divider}`
                     : 'none',
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: 8,
-                  transform: isPressed ? 'scale(0.94)' : 'scale(1)',
+                  transform: isPressed ? 'scale(0.95)' : 'scale(1)',
                 }}
               >
-                <AppIcon id={app.id} size={32} />
+                <AppIcon id={app.id} size={31} />
                 <span
                   style={{
-                    fontSize: theme.fontSizes.sm,
-                    fontWeight: 500,
-                    color: theme.colors.textPrimary,
+                    fontSize: 11.5,
+                    fontWeight: 400,
+                    color: c.textPrimary,
                   }}
                 >
                   {app.label}
@@ -212,26 +220,26 @@ export const StartMenu: React.FC<StartMenuProps> = ({
             justifyContent: 'space-between',
             marginTop: 28,
             marginBottom: 14,
-            padding: '0 4px',
+            padding: '0 12px',
           }}
         >
           <span
             style={{
-              fontSize: theme.fontSizes.base,
+              fontSize: 13.5,
               fontWeight: 600,
-              color: theme.colors.textPrimary,
+              color: c.textPrimary,
             }}
           >
             Recommended
           </span>
           <span
             style={{
-              fontSize: theme.fontSizes.xs,
-              fontWeight: 500,
-              color: theme.colors.textSecondary,
-              backgroundColor: 'rgba(255, 255, 255, 0.78)',
-              border: '1px solid rgba(15, 23, 42, 0.08)',
-              borderRadius: theme.radii.xs,
+              fontSize: 11.5,
+              fontWeight: 400,
+              color: c.textPrimary,
+              backgroundColor: c.inputBgIdle,
+              border: `1px solid ${c.inputBorder}`,
+              borderRadius: theme.radii.sm,
               padding: '4px 10px',
             }}
           >
@@ -243,7 +251,8 @@ export const StartMenu: React.FC<StartMenuProps> = ({
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(2, 1fr)',
-            gap: 10,
+            gap: 8,
+            padding: '0 6px',
           }}
         >
           {RECOMMENDED_ITEMS.map((item) => (
@@ -261,9 +270,9 @@ export const StartMenu: React.FC<StartMenuProps> = ({
               <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                 <span
                   style={{
-                    fontSize: theme.fontSizes.sm,
+                    fontSize: 12,
                     fontWeight: 500,
-                    color: theme.colors.textPrimary,
+                    color: c.textPrimary,
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
@@ -273,8 +282,8 @@ export const StartMenu: React.FC<StartMenuProps> = ({
                 </span>
                 <span
                   style={{
-                    fontSize: theme.fontSizes.xs,
-                    color: theme.colors.textMuted,
+                    fontSize: 11,
+                    color: c.textSecondary,
                   }}
                 >
                   {item.meta}
@@ -285,20 +294,28 @@ export const StartMenu: React.FC<StartMenuProps> = ({
         </div>
       </div>
 
-      {/* Footer bar */}
+      {/* Distinct 64px Windows 11 Start footer bar */}
       <div
         style={{
-          height: 62,
-          padding: `0 ${paddingX}px`,
-          backgroundColor: 'rgba(229, 235, 246, 0.72)',
-          borderTop: `1px solid ${theme.colors.divider}`,
+          height: 64,
+          padding: `0 ${paddingX + 8}px`,
+          backgroundColor: c.startFooterSurface,
+          borderTop: `1px solid ${c.divider}`,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           boxSizing: 'border-box',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 11,
+            padding: '5px 10px',
+            borderRadius: theme.radii.sm,
+          }}
+        >
           <div
             style={{
               width: 30,
@@ -306,7 +323,7 @@ export const StartMenu: React.FC<StartMenuProps> = ({
               borderRadius: '50%',
               background: 'linear-gradient(135deg, #38BDF8 0%, #2563EB 100%)',
               color: '#FFFFFF',
-              fontSize: 12,
+              fontSize: 11.5,
               fontWeight: 600,
               display: 'flex',
               alignItems: 'center',
@@ -317,9 +334,9 @@ export const StartMenu: React.FC<StartMenuProps> = ({
           </div>
           <span
             style={{
-              fontSize: theme.fontSizes.md,
-              fontWeight: 500,
-              color: theme.colors.textPrimary,
+              fontSize: 12.5,
+              fontWeight: 400,
+              color: c.textPrimary,
             }}
           >
             Alex Morgan
@@ -328,15 +345,15 @@ export const StartMenu: React.FC<StartMenuProps> = ({
 
         <div
           style={{
-            width: 34,
-            height: 34,
+            width: 36,
+            height: 36,
             borderRadius: theme.radii.sm,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <PowerGlyph color={theme.colors.textPrimary} />
+          <PowerGlyph color={c.textPrimary} />
         </div>
       </div>
     </div>
