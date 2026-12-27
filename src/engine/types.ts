@@ -113,6 +113,15 @@ export interface WaitAction {
   seconds: number;
 }
 
+export interface ScrollAction {
+  type: 'scroll';
+  target: string;
+  /** Target scroll offset in pixels (vertical) */
+  toY: number;
+  /** Scroll duration in seconds (default 0.9s) */
+  duration?: number;
+}
+
 export interface CameraAction extends CameraTargetSpec {
   type: 'camera';
   /** Transition duration in seconds (default 0.75s) */
@@ -125,6 +134,7 @@ export type TimelineAction =
   | MoveToAction
   | ClickAction
   | TypeAction
+  | ScrollAction
   | WaitAction
   | CameraAction;
 
@@ -174,6 +184,14 @@ export interface TypingSegment {
   seed: number;
 }
 
+export interface ScrollSegment {
+  target: string;
+  fromY: number;
+  toY: number;
+  startFrame: number;
+  endFrame: number;
+}
+
 export interface CompiledTimeline {
   fps: number;
   seed: number;
@@ -182,6 +200,7 @@ export interface CompiledTimeline {
   cameraKeys: CameraKeyframe[];
   clicks: ClickEvent[];
   typingSegments: TypingSegment[];
+  scrollSegments: ScrollSegment[];
 }
 
 export interface PointerState {

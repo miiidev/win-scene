@@ -1,6 +1,7 @@
 import React from 'react';
 import { Composition, Still } from 'remotion';
 import { BrowserDemo } from './scenes/BrowserDemo';
+import { FullWorkflowDemo } from './scenes/FullWorkflowDemo';
 import { PromoHeroGrid, PromoSocialPreview } from './scenes/PromoAssets';
 import { Step1Preview } from './scenes/Step1Preview';
 import { Step2Preview } from './scenes/Step2Preview';
@@ -9,6 +10,7 @@ import { WindowAnimDemo } from './scenes/WindowAnimDemo';
 
 const FPS = 60;
 const DEMO_DURATION_FRAMES = Math.round(FPS * 12.5);
+const WORKFLOW_DURATION_FRAMES = Math.round(FPS * 15);
 const WINDOW_ANIM_DURATION_FRAMES = Math.round(FPS * 7);
 const STEP3_DURATION_FRAMES = FPS * 9;
 const STEP2_DURATION_FRAMES = FPS * 7;
@@ -62,6 +64,26 @@ export const RemotionRoot: React.FC = () => {
         width={2160}
         height={3840}
         defaultProps={{ colorMode: 'light' }}
+      />
+
+      {/* Full Multi-App Workflow: Explorer + Start Search + Windows Terminal + Browser */}
+      <Composition
+        id="WinScene-Workflow-16x9"
+        component={FullWorkflowDemo}
+        durationInFrames={WORKFLOW_DURATION_FRAMES}
+        fps={FPS}
+        width={1920}
+        height={1080}
+        defaultProps={{ colorMode: 'dark' }}
+      />
+      <Composition
+        id="WinScene-Workflow-9x16"
+        component={FullWorkflowDemo}
+        durationInFrames={WORKFLOW_DURATION_FRAMES}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={{ colorMode: 'dark' }}
       />
 
       {/* Window lifecycle showcase (open / minimize / restore / close) */}

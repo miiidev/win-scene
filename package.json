@@ -7,6 +7,8 @@
     "studio": "remotion studio src/index.ts",
     "typecheck": "tsc --noEmit",
     "sync-win11": "node scripts/sync-win11.mjs",
+    "capture": "node scripts/capture.mjs",
+    "generate-sfx": "node scripts/generate-sfx.mjs",
     "render:16x9": "remotion render src/index.ts WinScene-16x9 out/winscene-16x9.mp4",
     "render:16x9:4k": "remotion render src/index.ts WinScene-16x9-4K out/winscene-16x9-4k.mp4",
     "render:9x16": "remotion render src/index.ts WinScene-9x16 out/winscene-9x16.mp4",

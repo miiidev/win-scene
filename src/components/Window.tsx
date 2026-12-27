@@ -23,6 +23,8 @@ export interface WindowProps {
   titleBarContent?: React.ReactNode;
   /** Hide the bottom border on the title bar when tabs seamlessly join the toolbar */
   seamlessTitleBar?: boolean;
+  /** Show Windows 11 Snap Layouts flyout under the Maximize button */
+  showSnapLayouts?: boolean;
   hoveredControl?: WindowControlId | null;
   pressedControl?: WindowControlId | null;
   /** Optional scale/opacity/translate overrides for frame-driven open/close/minimize animations */
@@ -48,6 +50,7 @@ export const Window: React.FC<WindowProps> = ({
   colorMode = 'light',
   titleBarContent,
   seamlessTitleBar = false,
+  showSnapLayouts = false,
   hoveredControl = null,
   pressedControl = null,
   opacity = 1,
@@ -185,7 +188,7 @@ export const Window: React.FC<WindowProps> = ({
         )}
 
         {/* Windows 11 46x32 Caption Controls */}
-        <div style={{ display: 'flex', alignItems: 'flex-start' }}>
+        <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-start' }}>
           <div style={getControlStyle('minimize')}>
             <MinimizeGlyph color={getGlyphColor('minimize')} />
           </div>
@@ -199,6 +202,65 @@ export const Window: React.FC<WindowProps> = ({
           <div style={getControlStyle('close')}>
             <CloseGlyph color={getGlyphColor('close')} />
           </div>
+
+          {/* Iconic Windows 11 Snap Layouts hover flyout */}
+          {(showSnapLayouts || hoveredControl === 'maximize') && (
+            <div
+              style={{
+                position: 'absolute',
+                top: controlButtonHeight + 6,
+                right: 10,
+                width: 224,
+                padding: 10,
+                borderRadius: theme.radii.menu,
+                backgroundColor: c.startSurface,
+                backdropFilter: 'blur(24px)',
+                boxShadow: c.shadowStartMenu,
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, 1fr)',
+                gap: 8,
+                zIndex: 20,
+                boxSizing: 'border-box',
+              }}
+            >
+              {/* 50/50 split */}
+              <div style={{ display: 'flex', gap: 3, height: 34 }}>
+                <div style={{ flex: 1, borderRadius: 3, backgroundColor: c.accentSoft, border: `1px solid ${c.accent}` }} />
+                <div style={{ flex: 1, borderRadius: 3, backgroundColor: c.controlHoverBg, border: `1px solid ${c.divider}` }} />
+              </div>
+              {/* 66/33 split */}
+              <div style={{ display: 'flex', gap: 3, height: 34 }}>
+                <div style={{ flex: 2, borderRadius: 3, backgroundColor: c.controlHoverBg, border: `1px solid ${c.divider}` }} />
+                <div style={{ flex: 1, borderRadius: 3, backgroundColor: c.controlHoverBg, border: `1px solid ${c.divider}` }} />
+              </div>
+              {/* 3-column */}
+              <div style={{ display: 'flex', gap: 2, height: 34 }}>
+                <div style={{ flex: 1, borderRadius: 2, backgroundColor: c.controlHoverBg, border: `1px solid ${c.divider}` }} />
+                <div style={{ flex: 1, borderRadius: 2, backgroundColor: c.controlHoverBg, border: `1px solid ${c.divider}` }} />
+                <div style={{ flex: 1, borderRadius: 2, backgroundColor: c.controlHoverBg, border: `1px solid ${c.divider}` }} />
+              </div>
+              {/* 50 + 25/25 */}
+              <div style={{ display: 'flex', gap: 3, height: 34 }}>
+                <div style={{ flex: 1, borderRadius: 3, backgroundColor: c.controlHoverBg, border: `1px solid ${c.divider}` }} />
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                  <div style={{ flex: 1, borderRadius: 2, backgroundColor: c.controlHoverBg, border: `1px solid ${c.divider}` }} />
+                  <div style={{ flex: 1, borderRadius: 2, backgroundColor: c.controlHoverBg, border: `1px solid ${c.divider}` }} />
+                </div>
+              </div>
+              {/* 2x2 grid */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, height: 34 }}>
+                {[0, 1, 2, 3].map((idx) => (
+                  <div key={idx} style={{ borderRadius: 2, backgroundColor: c.controlHoverBg, border: `1px solid ${c.divider}` }} />
+                ))}
+              </div>
+              {/* Center wide */}
+              <div style={{ display: 'flex', gap: 2, height: 34 }}>
+                <div style={{ flex: 1, borderRadius: 2, backgroundColor: c.controlHoverBg, border: `1px solid ${c.divider}` }} />
+                <div style={{ flex: 2, borderRadius: 2, backgroundColor: c.controlHoverBg, border: `1px solid ${c.divider}` }} />
+                <div style={{ flex: 1, borderRadius: 2, backgroundColor: c.controlHoverBg, border: `1px solid ${c.divider}` }} />
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

@@ -3,6 +3,7 @@ import { useCurrentFrame, useVideoConfig } from 'remotion';
 import { Desktop } from '../components/Desktop';
 import { ClickRings } from '../components/Overlays';
 import { Pointer } from '../components/Pointer';
+import { SoundEffects } from '../components/SoundEffects';
 import { StartMenu } from '../components/StartMenu';
 import { Taskbar } from '../components/Taskbar';
 import { Window, type WindowControlId } from '../components/Window';
@@ -26,6 +27,8 @@ export interface BrowserDemoProps {
   colorMode?: ColorMode;
   wallpaper?: WallpaperPreset;
   customWallpaper?: string;
+  /** Enable frame-synced click & keystroke SFX (default true) */
+  sound?: boolean;
 }
 
 const BROWSER_WINDOW: WindowLayoutSpec = {
@@ -98,6 +101,7 @@ export const BrowserDemo: React.FC<BrowserDemoProps> = ({
   colorMode = 'light',
   wallpaper,
   customWallpaper,
+  sound = true,
 }) => {
   const effectiveWallpaper: WallpaperPreset =
     wallpaper ?? (colorMode === 'dark' ? 'midnight' : 'cobalt');
@@ -261,6 +265,7 @@ export const BrowserDemo: React.FC<BrowserDemoProps> = ({
 
       <ClickRings ripples={pointer.activeRipples} />
       <Pointer state={pointer} />
+      <SoundEffects compiled={compiled} enabled={sound} />
     </Desktop>
   );
 };

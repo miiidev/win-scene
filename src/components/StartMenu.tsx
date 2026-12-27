@@ -5,6 +5,7 @@ import {
 } from '../engine/layout';
 import { clamp, lerp, settle } from '../engine/prng';
 import { getPalette, theme, type ColorMode } from '../theme';
+import { TextCaret } from './TextCaret';
 import { AppIcon, PowerGlyph, SearchGlyph } from './icons/Icons';
 
 export interface StartMenuProps {
@@ -13,6 +14,10 @@ export interface StartMenuProps {
   hoveredTarget?: string | null;
   pressedTarget?: string | null;
   colorMode?: ColorMode;
+  /** Optional live search query typed into 'start.search' (filters Pinned apps in real time) */
+  searchQuery?: string;
+  searchFocused?: boolean;
+  caretVisible?: boolean;
 }
 
 const RECOMMENDED_ITEMS = [
@@ -33,9 +38,21 @@ export const StartMenu: React.FC<StartMenuProps> = ({
   hoveredTarget = null,
   pressedTarget = null,
   colorMode = 'light',
+  searchQuery = '',
+  searchFocused = false,
+  caretVisible = false,
 }) => {
   const p = clamp(openProgress, 0, 1);
   if (p <= 0.005) return null;
+
+  const trimmedQuery = searchQuery.trim().toLowerCase();
+  const visibleApps = trimmedQuery
+    ? START_PINNED_APPS.filter(
+        (app) =>
+          app.label.toLowerCase().includes(trimmedQuery) ||
+          app.id.toLowerCase().includes(trimmedQuery),
+      )
+    : START_PINNED_APPS;
 
   const c = getPalette(colorMode);
   const springP = settle(p);
@@ -95,16 +112,19 @@ export const StartMenu: React.FC<StartMenuProps> = ({
 
       {/* Main upper body */}
       <div style={{ padding: `${searchTop}px ${paddingX}px 0` }}>
-        {/* Windows 11 Start Search bar with Fluent 2px bottom accent cue */}
+        {/* Windows 11 Start Search bar with Fluent focus cue */}
         <div
           style={{
             position: 'relative',
             height: searchHeight,
             borderRadius: 18,
             backgroundColor: c.inputBg,
-            border: `1px solid ${c.inputBorder}`,
-            boxShadow:
-              colorMode === 'light'
+            border: searchFocused
+              ? `1.5px solid ${c.accent}`
+              : `1px solid ${c.inputBorder}`,
+            boxShadow: searchFocused
+              ? `0 0 0 3px ${c.accentSoft}`
+              : colorMode === 'light'
                 ? '0 1px 3px rgba(0, 0, 0, 0.05)'
                 : 'inset 0 1px 0 rgba(255, 255, 255, 0.04)',
             display: 'flex',
@@ -119,14 +139,19 @@ export const StartMenu: React.FC<StartMenuProps> = ({
           <span
             style={{
               fontSize: 13,
-              color: c.textMuted,
+              color: searchQuery ? c.textPrimary : c.textMuted,
+              display: 'flex',
+              alignItems: 'center',
+              whiteSpace: 'pre',
             }}
           >
-            Search for apps, settings, and documents
+            {searchQuery ||
+              (searchFocused ? '' : 'Search for apps, settings, and documents')}
+            <TextCaret visible={caretVisible} height={15} color={c.accent} />
           </span>
         </div>
 
-        {/* Pinned header */}
+        {/* Pinned / Best match header */}
         <div
           style={{
             display: 'flex',
@@ -144,7 +169,7 @@ export const StartMenu: React.FC<StartMenuProps> = ({
               color: c.textPrimary,
             }}
           >
-            Pinned
+            {trimmedQuery ? `Best match (${visibleApps.length})` : 'Pinned'}
           </span>
           <span
             style={{
@@ -170,7 +195,7 @@ export const StartMenu: React.FC<StartMenuProps> = ({
             rowGap: cellGapY,
           }}
         >
-          {START_PINNED_APPS.map((app) => {
+          {visibleApps.map((app) => {
             const targetName = `start.app.${app.id}`;
             const isHovered = hoveredTarget === targetName;
             const isPressed = pressedTarget === targetName;

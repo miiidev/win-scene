@@ -1,3 +1,4 @@
+import { clamp, easeInOutCubic, lerp } from './prng';
 import { resolveCps, typingDurationFrames } from './typing';
 import type {
   CameraKeyframe,
@@ -5,12 +6,13 @@ import type {
   CompiledTimeline,
   PointerKeyframe,
   SceneDefinition,
+  ScrollSegment,
   TypingSegment,
 } from './types';
 
 /**
  * Compiles a declarative seconds-based SceneDefinition into exact frame intervals
- * for pointer paths, click events, seeded human typing, and camera moves.
+ * for pointer paths, click events, seeded human typing, smooth scrolls, and camera moves.
  */
 export function compileTimeline(
   scene: SceneDefinition,
@@ -35,6 +37,8 @@ export function compileTimeline(
   const cameraKeys: CameraKeyframe[] = [];
   const clicks: ClickEvent[] = [];
   const typingSegments: TypingSegment[] = [];
+  const scrollSegments: ScrollSegment[] = [];
+  const lastScrollByTarget = new Map<string, number>();
 
   let cursorFrame = 0;
   let lastTarget = 'desktop';
@@ -147,6 +151,25 @@ export function compileTimeline(
         cursorFrame = enterFrame ?? endFrame;
         break;
       }
+
+      case 'scroll': {
+        const dur = secToFrames(action.duration ?? 0.9);
+        const fromY = lastScrollByTarget.get(action.target) ?? 0;
+        const startFrame = cursorFrame;
+        const endFrame = cursorFrame + dur;
+
+        scrollSegments.push({
+          target: action.target,
+          fromY,
+          toY: action.toY,
+          startFrame,
+          endFrame,
+        });
+
+        lastScrollByTarget.set(action.target, action.toY);
+        cursorFrame = endFrame;
+        break;
+      }
     }
 
     maxFrame = Math.max(maxFrame, cursorFrame);
@@ -160,5 +183,31 @@ export function compileTimeline(
     cameraKeys,
     clicks,
     typingSegments,
+    scrollSegments,
   };
+}
+
+/**
+ * Evaluates the vertical scroll offset (in pixels) for a named target at `frame`.
+ */
+export function evaluateScroll(
+  compiled: CompiledTimeline,
+  target: string,
+  frame: number,
+): number {
+  let y = 0;
+  for (const seg of compiled.scrollSegments) {
+    if (seg.target !== target) continue;
+    if (frame < seg.startFrame) break;
+    if (frame >= seg.endFrame) {
+      y = seg.toY;
+    } else {
+      const t = easeInOutCubic(
+        clamp((frame - seg.startFrame) / Math.max(1, seg.endFrame - seg.startFrame)),
+      );
+      y = lerp(seg.fromY, seg.toY, t);
+      break;
+    }
+  }
+  return y;
 }

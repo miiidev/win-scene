@@ -68,6 +68,24 @@ export const browserDemo = {
 
 ---
 
+## Use with Your AI Agent (Claude Code, Cursor, Codex, Antigravity)
+
+WinScene ships as a ready-to-use **agent skill** ([SKILL.md](SKILL.md) + [references/parts.md](references/parts.md)).
+
+**Install in Claude Code / Antigravity / Codex:**
+```bash
+# macOS / Linux
+git clone https://github.com/miiidev/win-scene ~/.claude/skills/win-scene
+
+# Windows PowerShell
+git clone https://github.com/miiidev/win-scene "$HOME\.claude\skills\win-scene"
+```
+
+Then just describe the video you want:
+> *"Use WinScene: open Windows Terminal, run `npm run dev`, then switch to Browser, type `http://localhost:3000`, and scroll down the page. 15 seconds, dark mode, 16:9 and 9:16."*
+
+---
+
 ## Quick Start
 
 ```bash
@@ -81,7 +99,18 @@ Remotion Studio opens in your browser so you can scrub through every composition
 - `WinScene-16x9` & `WinScene-16x9-Dark` — 12.5s Light & Dark Windows 11 demo (1080p @ 60fps)
 - `WinScene-16x9-4K` — 4K landscape (`3840×2160`)
 - `WinScene-9x16` & `WinScene-9x16-4K` — Vertical portrait (`1080×1920` / `2160×3840`)
+- `WinScene-Workflow-16x9` & `WinScene-Workflow-9x16` — Multi-app workflow: File Explorer + Start live search + Windows Terminal build + Browser
 - `WinScene-WindowAnim` — Open, minimize, restore, and close spring animations
+
+## Capture Any Real Website
+
+Turn any live URL or `localhost:3000` into a tall screenshot that `<BrowserApp />` scrolls through smoothly:
+
+```bash
+npm run capture -- https://your-site.com my-site
+```
+
+Then pass `capturedPage={{ src: 'custom/pages/my-site.png', scrollY }}` to `<BrowserApp />` and drive `scrollY` with `scroll('browser.viewport', 640)` in your timeline.
 
 ## Render Commands
 
@@ -118,10 +147,11 @@ This copies them into `public/custom/` (which is **gitignored** so copyrighted a
 
 | Area | Details |
 |---|---|
-| **Desktop & Shell** | 48px centered Acrylic Taskbar, 216px Search pill, grouped Quick Settings tray, clock, floating 640×684 Start Menu (`settle()` spring), Light & Dark Fluent 2 palettes |
-| **Window System** | 8px rounded Mica windows, 46×32 caption controls, integrated tab bar support, taskbar-origin open/minimize/restore/close animations |
-| **Browser App** | Integrated tab strip, navigation bar, omnibox with frame-driven caret, spinning loader, progress bar, New Tab page, and crisp vector page reveal |
+| **Desktop & Shell** | 48px centered Acrylic Taskbar, 216px Search pill, grouped Quick Settings tray, clock, floating 640×684 Start Menu with live app search (`settle()` spring), Light & Dark Fluent 2 palettes |
+| **Window System** | 8px rounded Mica windows, 46×32 caption controls, Snap Layouts hover flyout, integrated tab bars, taskbar-origin open/minimize/restore/close animations |
+| **Built-in Apps** | **Browser** (integrated tabs, omnibox, loader, real site capture + smooth scroll), **Windows Terminal** (PowerShell tabs, typed CLI, Braille spinner, streamed output), **File Explorer** (tabs, breadcrumb bar, command toolbar, sidebar, details list) |
 | **Pointer & Overlays** | Seeded curved Bezier arcs, pre-click hesitation, Windows 11 arrow/hand/I-beam cursors, `ClickRings`, `HighlightOverlay`, and `SpotlightOverlay` |
+| **Sound Effects** | Procedural royalty-free click & mechanical keystroke WAVs (`public/sfx/`) auto-synced to timeline frames via `<SoundEffects />` |
 | **Camera** | Named-target framing for `16:9` & `9:16`, log-scale zoom, 3D perspective (`tiltX` / `tiltY`), and subtle organic `drift` |
 | **Typing Engine** | Deterministic seeded human cadence (`wpm` / `cps`), word-by-word `evaluateStreamedText()` for AI/terminal replies, frame-driven caret blink |
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Img, staticFile } from 'remotion';
 import { BROWSER_CHROME_METRICS } from '../../engine/layout';
 import { clamp, easeOutCubic, lerp } from '../../engine/prng';
 import { getPalette, theme, type ColorMode } from '../../theme';
@@ -156,6 +157,11 @@ export interface BrowserAppProps {
   fps: number;
   colorMode?: ColorMode;
   hoveredTarget?: string | null;
+  /** Optional captured real website screenshot (e.g. from `npm run capture`) with smooth scrollY */
+  capturedPage?: {
+    src: string;
+    scrollY?: number;
+  };
 }
 
 /**
@@ -171,6 +177,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
   fps,
   colorMode = 'light',
   hoveredTarget = null,
+  capturedPage,
 }) => {
   const c = getPalette(colorMode);
   const isDark = colorMode === 'dark';
@@ -539,8 +546,27 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
           </div>
         </div>
 
-        {/* Loaded web page: winscene.dev */}
-        {pageReveal > 0.005 && (
+        {/* Loaded web page: either real captured site or built-in vector winscene.dev */}
+        {pageReveal > 0.005 && capturedPage ? (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              overflow: 'hidden',
+              opacity: pageReveal,
+              backgroundColor: isDark ? '#0F131C' : '#FFFFFF',
+            }}
+          >
+            <Img
+              src={staticFile(capturedPage.src)}
+              style={{
+                width: '100%',
+                display: 'block',
+                transform: `translateY(${-(capturedPage.scrollY ?? 0)}px)`,
+              }}
+            />
+          </div>
+        ) : pageReveal > 0.005 && (
           <div
             style={{
               position: 'absolute',

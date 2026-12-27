@@ -2,6 +2,7 @@ import type {
   CameraAction,
   ClickAction,
   MoveToAction,
+  ScrollAction,
   TypeAction,
   WaitAction,
 } from './types';
@@ -26,6 +27,14 @@ export function type(
   opts: Omit<TypeAction, 'type' | 'target' | 'text'> = {},
 ): TypeAction {
   return { type: 'type', target, text, ...opts };
+}
+
+export function scroll(
+  target: string,
+  toY: number,
+  opts: Omit<ScrollAction, 'type' | 'target' | 'toY'> = {},
+): ScrollAction {
+  return { type: 'scroll', target, toY, ...opts };
 }
 
 export function wait(seconds: number): WaitAction {
