@@ -1,14 +1,28 @@
 # Custom Assets Drop-In Folder
 
 WinScene ships with 100% original vector icons, an original procedural wallpaper,
-and open-source fonts (Inter & JetBrains Mono). No Microsoft logos, icons,
-wallpapers, or Segoe UI files are included in this repository.
+and open-source fonts (`Inter` & `JetBrains Mono`). No Microsoft logos, icons,
+wallpapers, or Segoe UI files are committed to this repository.
 
-If you want to customize a render with your own local assets, drop them here and
-pass their paths through the composition/theme overrides:
+## One-Command Local Windows 11 Sync
 
-- `wallpaper.png` or `wallpaper.jpg` — Custom desktop wallpaper (pass `customWallpaper: 'custom/wallpaper.png'`)
-- `icons/*.svg` or `icons/*.png` — Custom app or taskbar icons
-- `fonts/*.woff2` — Custom local fonts loaded via `@font-face` in your own override stylesheet
+On a Windows 11 PC, run:
 
-Files placed in `public/custom/` are automatically served by Remotion via `staticFile('custom/<filename>')`.
+```bash
+npm run sync-win11
+```
+
+This copies your **own locally installed** Windows 11 assets (`SegUIVar.ttf`,
+`wallpaper-light.jpg`, `wallpaper-dark.jpg`) into `public/custom/` (which is
+gitignored). WinScene automatically detects and uses them in Studio and renders.
+
+## Manual Drop-In Overrides
+
+Everything in `public/custom/` (except this README) is gitignored and auto-detected:
+
+- `wallpaper-light.jpg` / `wallpaper-light.png` — Light mode wallpaper
+- `wallpaper-dark.jpg` / `wallpaper-dark.png` — Dark mode wallpaper
+- `wallpaper.jpg` / `wallpaper.png` — Fallback wallpaper for both modes
+- `fonts/SegUIVar.ttf` or `fonts/custom-ui.woff2` — Custom UI font
+- `icons/start.svg` (or `.png`) — Custom Start button icon
+- `icons/browser.svg`, `icons/files.svg`, `icons/terminal.svg`, etc. — Custom app icons

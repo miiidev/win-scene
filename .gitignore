@@ -4,3 +4,7 @@ dist/
 .remotion/
 .DS_Store
 *.log
+
+# Local synced Windows 11 assets or user drop-ins (never commit copyrighted assets)
+public/custom/*
+!public/custom/README.md

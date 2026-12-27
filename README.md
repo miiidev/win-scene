@@ -80,6 +80,12 @@ export const myScene = {
 };
 ```
 
-## Custom Assets (`public/custom/`)
+## Custom Assets & Local Windows 11 Sync (`public/custom/`)
 
-Drop your own wallpaper, icons, or fonts into `public/custom/`. See [public/custom/README.md](public/custom/README.md).
+On a Windows 11 PC, you can sync your **own locally installed** `Segoe UI Variable` font and Bloom wallpapers into the gitignored `public/custom/` folder in one command:
+
+```bash
+npm run sync-win11
+```
+
+WinScene automatically detects them—no config changes needed, and `.gitignore` ensures they are never committed. You can also drop custom `.svg`/`.png` icons into `public/custom/icons/`. See [public/custom/README.md](public/custom/README.md).

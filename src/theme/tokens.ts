@@ -172,7 +172,7 @@ export const theme = {
     height: 1080,
   },
   fonts: {
-    ui: inter.fontFamily,
+    ui: `'WinSceneLocalUI', ${inter.fontFamily}`,
     mono: jetbrainsMono.fontFamily,
   },
   fontSizes: {

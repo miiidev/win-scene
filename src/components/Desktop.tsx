@@ -2,12 +2,13 @@ import React from 'react';
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import { cameraDrift } from '../engine/camera';
 import type { CameraTransform, Size, WallpaperPreset } from '../engine/types';
-import { theme } from '../theme';
+import { LocalFontLoader, theme, type ColorMode } from '../theme';
 import { Wallpaper } from './Wallpaper';
 
 export interface DesktopProps {
   camera: CameraTransform;
   desktopSize?: Size;
+  colorMode?: ColorMode;
   wallpaper?: WallpaperPreset;
   customWallpaper?: string;
   /** Subtle organic camera drift so held frames stay alive (default true) */
@@ -22,6 +23,7 @@ export interface DesktopProps {
 export const Desktop: React.FC<DesktopProps> = ({
   camera,
   desktopSize = theme.desktop,
+  colorMode = 'light',
   wallpaper = 'cobalt',
   customWallpaper,
   drift: enableDrift = true,
@@ -48,6 +50,8 @@ export const Desktop: React.FC<DesktopProps> = ({
         WebkitFontSmoothing: 'antialiased',
       }}
     >
+      <LocalFontLoader />
+
       {/* Full-bleed seamless wallpaper layer for 9:16 portrait & 3D tilt margins */}
       <div
         style={{
@@ -57,7 +61,11 @@ export const Desktop: React.FC<DesktopProps> = ({
           transform: `scale(${Math.max(1.04, Math.min(1.6, camera.scale))})`,
         }}
       >
-        <Wallpaper preset={wallpaper} customWallpaper={customWallpaper} />
+        <Wallpaper
+          preset={wallpaper}
+          colorMode={colorMode}
+          customWallpaper={customWallpaper}
+        />
       </div>
 
       {/* 3D perspective stage */}

@@ -1,9 +1,11 @@
 import React from 'react';
 import { Img, staticFile } from 'remotion';
 import type { WallpaperPreset } from '../engine/types';
+import { getLocalWallpaperUrl, type ColorMode } from '../theme';
 
 export interface WallpaperProps {
   preset?: WallpaperPreset;
+  colorMode?: ColorMode;
   /** Optional relative path inside public/, e.g. "custom/wallpaper.png" */
   customWallpaper?: string;
 }
@@ -78,11 +80,15 @@ const PALETTES: Record<WallpaperPreset, Palette> = {
  */
 export const Wallpaper: React.FC<WallpaperProps> = ({
   preset = 'cobalt',
+  colorMode = 'light',
   customWallpaper,
 }) => {
   const p = PALETTES[preset];
+  const resolvedWallpaperSrc = customWallpaper
+    ? staticFile(customWallpaper)
+    : getLocalWallpaperUrl(colorMode);
 
-  if (customWallpaper) {
+  if (resolvedWallpaperSrc) {
     return (
       <div
         style={{
@@ -93,7 +99,7 @@ export const Wallpaper: React.FC<WallpaperProps> = ({
         }}
       >
         <Img
-          src={staticFile(customWallpaper)}
+          src={resolvedWallpaperSrc}
           style={{
             width: '100%',
             height: '100%',

@@ -196,6 +196,7 @@ export const BrowserDemo: React.FC<BrowserDemoProps> = ({
   return (
     <Desktop
       camera={cam}
+      colorMode={colorMode}
       wallpaper={effectiveWallpaper}
       customWallpaper={customWallpaper}
     >

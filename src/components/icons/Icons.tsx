@@ -1,5 +1,7 @@
 import React from 'react';
+import { Img } from 'remotion';
 import type { AppIconId } from '../../engine/types';
+import { getLocalIconUrl } from '../../theme';
 
 export type ExtendedIconId =
   | AppIconId
@@ -75,24 +77,35 @@ export const CloseGlyph: React.FC<{ color: string }> = ({ color }) => (
  */
 export const StartLauncherIcon: React.FC<{ size?: number }> = ({
   size = 24,
-}) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-    <defs>
-      <linearGradient id="ws-start-a" x1="2" y1="2" x2="22" y2="22">
-        <stop offset="0%" stopColor="#38BDF8" />
-        <stop offset="100%" stopColor="#2563EB" />
-      </linearGradient>
-      <linearGradient id="ws-start-b" x1="2" y1="2" x2="22" y2="22">
-        <stop offset="0%" stopColor="#60A5FA" />
-        <stop offset="100%" stopColor="#1D4ED8" />
-      </linearGradient>
-    </defs>
-    <rect x="2.5" y="2.5" width="8.5" height="8.5" rx="2.8" fill="url(#ws-start-a)" />
-    <rect x="13" y="2.5" width="8.5" height="8.5" rx="2.8" fill="url(#ws-start-b)" opacity="0.88" />
-    <rect x="2.5" y="13" width="8.5" height="8.5" rx="2.8" fill="url(#ws-start-b)" opacity="0.82" />
-    <circle cx="17.25" cy="17.25" r="4.25" fill="url(#ws-start-a)" />
-  </svg>
-);
+}) => {
+  const customStart = getLocalIconUrl('start');
+  if (customStart) {
+    return (
+      <Img
+        src={customStart}
+        style={{ width: size, height: size, objectFit: 'contain' }}
+      />
+    );
+  }
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <defs>
+        <linearGradient id="ws-start-a" x1="2" y1="2" x2="22" y2="22">
+          <stop offset="0%" stopColor="#38BDF8" />
+          <stop offset="100%" stopColor="#2563EB" />
+        </linearGradient>
+        <linearGradient id="ws-start-b" x1="2" y1="2" x2="22" y2="22">
+          <stop offset="0%" stopColor="#60A5FA" />
+          <stop offset="100%" stopColor="#1D4ED8" />
+        </linearGradient>
+      </defs>
+      <rect x="2.5" y="2.5" width="8.5" height="8.5" rx="2.8" fill="url(#ws-start-a)" />
+      <rect x="13" y="2.5" width="8.5" height="8.5" rx="2.8" fill="url(#ws-start-b)" opacity="0.88" />
+      <rect x="2.5" y="13" width="8.5" height="8.5" rx="2.8" fill="url(#ws-start-b)" opacity="0.82" />
+      <circle cx="17.25" cy="17.25" r="4.25" fill="url(#ws-start-a)" />
+    </svg>
+  );
+};
 
 export const SearchGlyph: React.FC<{ color?: string; size?: number }> = ({
   color = '#475569',
@@ -212,6 +225,15 @@ export const AppIcon: React.FC<{ id: ExtendedIconId; size?: number }> = ({
   id,
   size = 20,
 }) => {
+  const customIcon = getLocalIconUrl(id);
+  if (customIcon) {
+    return (
+      <Img
+        src={customIcon}
+        style={{ width: size, height: size, objectFit: 'contain' }}
+      />
+    );
+  }
   switch (id) {
     case 'browser':
       return (
