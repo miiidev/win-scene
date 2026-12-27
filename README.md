@@ -1,61 +1,49 @@
+<div align="center">
+
 # WinScene
 
-A **Windows 11-style desktop** drawn entirely in code with **Remotion** and **TypeScript**, so you can showcase apps in 4K videos without screen recording.
+**Show Windows apps being used in your videos without ever screen recording.**
 
-## Highlights
-- **100% vector & DOM UI** — razor sharp when the camera zooms in at 4K
-- **3D-tilted camera for 16:9 & 9:16** — frames any named UI element cleanly with log-scale zoom, 3D perspective tilt, and subtle organic drift
-- **Frame-driven motion** — every animation is computed from `useCurrentFrame()` (zero CSS transitions or timers)
-- **Declarative named-target timeline** — author scenes with `moveTo`, `click`, `type`, `wait`, and `camera` targeting elements by name (`'taskbar.start'`, `'start.app.browser'`, `'browser.addressBar'`, `'browser.window'`), never hard-coded coordinates
-- **Natural pointer & seeded typing** — curved Bezier-eased pointer arcs, brief pre-click hesitation, `ClickRings`, and deterministic human-rhythm typing (`seed` guarantees identical renders)
-- **Clean asset policy** — zero Microsoft logos, icons, wallpapers, or Segoe UI files. Ships with original vector icons, 5 SVG wallpaper presets, open fonts (`Inter` + `JetBrains Mono`), and a `public/custom/` drop-in folder for your own assets
+A pixel-faithful **Windows 11 Fluent 2** desktop rebuilt in code with [Remotion](https://www.remotion.dev) and TypeScript.
 
-## Setup
+[![Remotion](https://img.shields.io/badge/Remotion-4.x-0B84F3?style=flat-square)](https://www.remotion.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square)](https://www.typescriptlang.org)
+[![4K Ready](https://img.shields.io/badge/Output-4K%2016%3A9%20%26%209%3A16-0067C0?style=flat-square)](#render-commands)
+[![License](https://img.shields.io/badge/License-MIT-22C55E?style=flat-square)](#license)
 
-```bash
-npm install
-```
+</div>
 
-## Interactive Preview (Remotion Studio)
+![Four moments from WinScene: Fluent 2 Dark Start Menu, 4K zoomed address-bar typing, integrated-tab Browser in Light mode, and Dark mode desktop](docs/demo.jpg)
 
-```bash
-npm run studio
-```
+---
 
-Available compositions:
-- `WinScene-16x9` (1920×1080 @ 60fps) — Full 12.5s demo: opens Start, launches Browser, types URL, page loads
-- `WinScene-16x9-4K` (3840×2160 @ 60fps) — 4K landscape
-- `WinScene-9x16` (1080×1920 @ 60fps) — Vertical portrait (Shorts / Reels / TikTok)
-- `WinScene-9x16-4K` (2160×3840 @ 60fps) — 4K portrait
-- `WinScene-WindowAnim` — Open / minimize / restore / close window animation showcase
+## Why WinScene instead of screen recording?
 
-## Render Commands
+Every window, taskbar icon, Start menu tile, cursor path, and keystroke is drawn in **pure vector & DOM**, driven strictly by the frame number:
 
-```bash
-# 16:9 Landscape
-npm run render:16x9        # 1920x1080 -> out/winscene-16x9.mp4
-npm run render:16x9:4k     # 3840x2160 -> out/winscene-16x9-4k.mp4
+- **Razor-sharp 4K zooms** — push the camera 2–4× into a single word or address bar at `3840×2160` with zero pixelation.
+- **Zero awkward retakes** — the cursor glides on a natural curve, hesitates briefly before clicking, and hits the exact target every time.
+- **Human typing, zero unplanned typos** — seeded keystroke cadence (bursts, word beats, punctuation pauses) guarantees bit-identical renders.
+- **One timeline → `16:9` and `9:16`** — write a scene once and export both YouTube landscape and Shorts/Reels/TikTok portrait with a 3D-tilted camera.
+- **Light & Dark Fluent 2** — authentic 8px radii, Mica/Acrylic surfaces, integrated browser tabs, and spring open/minimize/close animations.
 
-# 9:16 Portrait
-npm run render:9x16        # 1080x1920 -> out/winscene-9x16.mp4
-npm run render:9x16:4k     # 2160x3840 -> out/winscene-9x16-4k.mp4
+---
 
-# Single still frame
-npm run still              # -> out/preview.png
-```
+## Write a scene in 15 lines
 
-## Timeline API Example
+Target UI elements by **name** (`'taskbar.start'`, `'start.app.browser'`, `'browser.addressBar'`, `'browser.window'`) — never hard-coded pixel coordinates:
 
 ```ts
 import { camera, click, moveTo, type, wait } from './engine/actions';
 
-export const myScene = {
+export const browserDemo = {
   id: 'browser-launch-demo',
   seed: 1337,
   timeline: [
     camera({ target: 'desktop', tiltX: 1.5, tiltY: -1.4, duration: 0 }),
     wait(0.45),
 
+    // Open Start & launch Browser
     camera({ target: 'taskbar.start', zoom: 1.85, duration: 0.7 }),
     moveTo('taskbar.start', { duration: 0.65, cursor: 'pointer' }),
     click('taskbar.start', { hesitate: 0.14, cursor: 'pointer' }),
@@ -65,13 +53,11 @@ export const myScene = {
     click('start.app.browser', { hesitate: 0.14, cursor: 'pointer' }),
     wait(0.55),
 
-    camera({ target: 'browser.addressBar', zoom: 2.0, duration: 0.72 }),
+    // Zoom into address bar, type URL with seeded human rhythm, load page
+    camera({ target: 'browser.addressBar.text', zoom: 2.0, duration: 0.72 }),
     moveTo('browser.addressBar', { duration: 0.55, cursor: 'text' }),
     click('browser.addressBar', { hesitate: 0.12, cursor: 'text' }),
-    type('browser.addressBar', 'https://winscene.dev', {
-      wpm: 72,
-      pressEnter: true,
-    }),
+    type('browser.addressBar', 'https://winscene.dev', { wpm: 72, pressEnter: true }),
 
     wait(0.3),
     camera({ target: 'browser.window', padding: 64, duration: 0.95 }),
@@ -80,12 +66,68 @@ export const myScene = {
 };
 ```
 
-## Custom Assets & Local Windows 11 Sync (`public/custom/`)
+---
 
-On a Windows 11 PC, you can sync your **own locally installed** `Segoe UI Variable` font and Bloom wallpapers into the gitignored `public/custom/` folder in one command:
+## Quick Start
+
+```bash
+git clone https://github.com/miiidev/win-scene.git
+cd win-scene
+npm install
+npm run studio
+```
+
+Remotion Studio opens in your browser so you can scrub through every composition live:
+- `WinScene-16x9` & `WinScene-16x9-Dark` — 12.5s Light & Dark Windows 11 demo (1080p @ 60fps)
+- `WinScene-16x9-4K` — 4K landscape (`3840×2160`)
+- `WinScene-9x16` & `WinScene-9x16-4K` — Vertical portrait (`1080×1920` / `2160×3840`)
+- `WinScene-WindowAnim` — Open, minimize, restore, and close spring animations
+
+## Render Commands
+
+```bash
+# 16:9 Landscape
+npm run render:16x9        # 1920x1080 -> out/winscene-16x9.mp4
+npm run render:16x9:4k     # 3840x2160 -> out/winscene-16x9-4k.mp4
+
+# 9:16 Portrait (Shorts / Reels / TikTok)
+npm run render:9x16        # 1080x1920 -> out/winscene-9x16.mp4
+npm run render:9x16:4k     # 2160x3840 -> out/winscene-9x16-4k.mp4
+
+# Single still frame
+npm run still              # -> out/preview.png
+```
+
+---
+
+## Optional: Use Your Own Local Windows 11 Assets
+
+WinScene ships **zero** Microsoft logos, icons, wallpapers, or Segoe UI files — it works out of the box on Windows, macOS, and Linux with original vector art and open fonts (`Inter` + `JetBrains Mono`).
+
+If you are rendering on a **Windows 11 PC** and want your videos to use your own locally installed `Segoe UI Variable` font and Bloom wallpapers, run:
 
 ```bash
 npm run sync-win11
 ```
 
-WinScene automatically detects them—no config changes needed, and `.gitignore` ensures they are never committed. You can also drop custom `.svg`/`.png` icons into `public/custom/icons/`. See [public/custom/README.md](public/custom/README.md).
+This copies them into `public/custom/` (which is **gitignored** so copyrighted assets are never committed), and WinScene automatically switches to them in Studio and renders. You can also drop custom app icons into `public/custom/icons/` (see [public/custom/README.md](public/custom/README.md)).
+
+---
+
+## What's Included
+
+| Area | Details |
+|---|---|
+| **Desktop & Shell** | 48px centered Acrylic Taskbar, 216px Search pill, grouped Quick Settings tray, clock, floating 640×684 Start Menu (`settle()` spring), Light & Dark Fluent 2 palettes |
+| **Window System** | 8px rounded Mica windows, 46×32 caption controls, integrated tab bar support, taskbar-origin open/minimize/restore/close animations |
+| **Browser App** | Integrated tab strip, navigation bar, omnibox with frame-driven caret, spinning loader, progress bar, New Tab page, and crisp vector page reveal |
+| **Pointer & Overlays** | Seeded curved Bezier arcs, pre-click hesitation, Windows 11 arrow/hand/I-beam cursors, `ClickRings`, `HighlightOverlay`, and `SpotlightOverlay` |
+| **Camera** | Named-target framing for `16:9` & `9:16`, log-scale zoom, 3D perspective (`tiltX` / `tiltY`), and subtle organic `drift` |
+| **Typing Engine** | Deterministic seeded human cadence (`wpm` / `cps`), word-by-word `evaluateStreamedText()` for AI/terminal replies, frame-driven caret blink |
+
+---
+
+## License
+
+MIT. Open fonts (`Inter`, `JetBrains Mono`) are loaded via `@remotion/google-fonts`.  
+Not affiliated with Microsoft Corporation. All bundled icons and wallpapers are original stand-ins.

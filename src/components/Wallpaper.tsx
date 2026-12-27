@@ -8,6 +8,8 @@ export interface WallpaperProps {
   colorMode?: ColorMode;
   /** Optional relative path inside public/, e.g. "custom/wallpaper.png" */
   customWallpaper?: string;
+  /** Ignore synced local wallpapers and always render the original SVG wallpaper */
+  forceOriginal?: boolean;
 }
 
 interface Palette {
@@ -82,11 +84,14 @@ export const Wallpaper: React.FC<WallpaperProps> = ({
   preset = 'cobalt',
   colorMode = 'light',
   customWallpaper,
+  forceOriginal = false,
 }) => {
   const p = PALETTES[preset];
-  const resolvedWallpaperSrc = customWallpaper
-    ? staticFile(customWallpaper)
-    : getLocalWallpaperUrl(colorMode);
+  const resolvedWallpaperSrc = forceOriginal
+    ? null
+    : customWallpaper
+      ? staticFile(customWallpaper)
+      : getLocalWallpaperUrl(colorMode);
 
   if (resolvedWallpaperSrc) {
     return (

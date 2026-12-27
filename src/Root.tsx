@@ -1,6 +1,7 @@
 import React from 'react';
-import { Composition } from 'remotion';
+import { Composition, Still } from 'remotion';
 import { BrowserDemo } from './scenes/BrowserDemo';
+import { PromoHeroGrid, PromoSocialPreview } from './scenes/PromoAssets';
 import { Step1Preview } from './scenes/Step1Preview';
 import { Step2Preview } from './scenes/Step2Preview';
 import { Step3Preview } from './scenes/Step3Preview';
@@ -101,6 +102,20 @@ export const RemotionRoot: React.FC = () => {
         width={1920}
         height={1080}
         defaultProps={{}}
+      />
+
+      {/* Repo promo assets (100% original vector art, safe for public docs) */}
+      <Still
+        id="Promo-HeroGrid"
+        component={PromoHeroGrid}
+        width={1920}
+        height={1080}
+      />
+      <Still
+        id="Promo-SocialPreview"
+        component={PromoSocialPreview}
+        width={1280}
+        height={640}
       />
     </>
   );
